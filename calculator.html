@@ -1,0 +1,885 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Калькулятор предварительной спецификации услуг внедрения — TBS</title>
+<style>
+  :root {
+    --primary: #2563eb;
+    --primary-dark: #1d4ed8;
+    --bg: #f6f8fb;
+    --card: #ffffff;
+    --border: #e2e8f0;
+    --text: #1e293b;
+    --text-muted: #64748b;
+    --danger: #dc2626;
+    --success: #16a34a;
+    --radius: 10px;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.5;
+  }
+  #app {
+    max-width: 920px;
+    margin: 0 auto;
+    padding: 24px 16px 60px;
+  }
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 24px;
+    margin-bottom: 20px;
+  }
+  h1 { font-size: 22px; margin: 0 0 4px; }
+  h2 { font-size: 19px; margin: 0 0 16px; }
+  h3 { font-size: 16px; margin: 24px 0 10px; }
+  .subtitle { color: var(--text-muted); font-size: 14px; margin-bottom: 20px; }
+  .progress {
+    display: flex;
+    gap: 6px;
+    margin-bottom: 24px;
+  }
+  .progress-step {
+    flex: 1;
+    height: 6px;
+    border-radius: 3px;
+    background: var(--border);
+  }
+  .progress-step.active { background: var(--primary); }
+  .progress-step.done { background: #93c5fd; }
+  .field { margin-bottom: 18px; }
+  .field label { display: block; font-weight: 600; font-size: 14px; margin-bottom: 6px; }
+  .field-hint { font-size: 12px; color: var(--text-muted); margin-top: 4px; }
+  input[type="text"], input[type="number"], input[type="email"], input[type="tel"], select {
+    width: 100%;
+    padding: 9px 12px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    font-size: 14px;
+    background: #fff;
+    color: var(--text);
+  }
+  input:focus, select:focus { outline: 2px solid var(--primary); outline-offset: 1px; }
+  .radio-group, .checkbox-group {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 8px;
+  }
+  .option-tile {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px 12px;
+    cursor: pointer;
+    font-size: 14px;
+    background: #fff;
+  }
+  .option-tile:hover { border-color: var(--primary); }
+  .option-tile.selected { border-color: var(--primary); background: #eff6ff; }
+  .option-tile input { margin: 0; }
+  .specialty-grid {
+    display: grid;
+    grid-template-columns: 1fr 120px;
+    gap: 10px 14px;
+    align-items: center;
+  }
+  .specialty-grid .spec-name { font-size: 14px; }
+  .custom-row {
+    display: grid;
+    grid-template-columns: 1fr 120px;
+    gap: 10px 14px;
+    align-items: center;
+    margin-top: 12px;
+    padding-top: 12px;
+    border-top: 1px dashed var(--border);
+  }
+  .error-msg {
+    color: var(--danger);
+    font-size: 13px;
+    margin-top: 10px;
+  }
+  .nav-row {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 24px;
+    gap: 10px;
+  }
+  button {
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 600;
+    padding: 10px 20px;
+    border-radius: 8px;
+    border: 1px solid transparent;
+    cursor: pointer;
+  }
+  .btn-primary { background: var(--primary); color: #fff; }
+  .btn-primary:hover { background: var(--primary-dark); }
+  .btn-primary:disabled { background: #93c5fd; cursor: not-allowed; }
+  .btn-secondary { background: #fff; color: var(--text); border-color: var(--border); }
+  .btn-secondary:hover { border-color: var(--primary); }
+  .variant-card {
+    border: 2px solid var(--border);
+    border-radius: var(--radius);
+    padding: 18px;
+    margin-bottom: 16px;
+    cursor: pointer;
+  }
+  .variant-card.selected { border-color: var(--primary); background: #f0f7ff; }
+  .variant-card h3 { margin-top: 0; }
+  table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+  table th, table td { padding: 8px 10px; border-bottom: 1px solid var(--border); text-align: left; }
+  table th { background: #f1f5f9; font-weight: 600; }
+  table td.num, table th.num { text-align: right; white-space: nowrap; }
+  tr.stage-header td { background: #eef2f9; font-weight: 700; }
+  tr.stage-total td { font-weight: 700; background: #f8fafc; }
+  tr.grand-total td { font-weight: 700; background: #dbeafe; font-size: 15px; }
+  .diag-block { margin-bottom: 28px; }
+  .diag-block h3 { border-left: 3px solid var(--primary); padding-left: 10px; }
+  .question { margin-bottom: 16px; }
+  .question > p { font-weight: 600; margin: 0 0 8px; font-size: 14px; }
+  .footnote { font-size: 12.5px; color: var(--text-muted); margin-top: 14px; }
+  .info-list { font-size: 14px; }
+  .info-list li { margin-bottom: 6px; }
+  .disclaimer {
+    font-size: 13px;
+    color: var(--text-muted);
+    background: #f8fafc;
+    border: 1px dashed var(--border);
+    border-radius: 8px;
+    padding: 14px 16px;
+  }
+  .cta-box { text-align: center; }
+  .cta-box p { color: var(--text-muted); }
+  .contact-form {
+    max-width: 420px;
+    margin: 16px auto 0;
+    text-align: left;
+  }
+  .success-msg { color: var(--success); font-weight: 600; margin-top: 12px; }
+  .muted { color: var(--text-muted); }
+</style>
+</head>
+<body>
+<div id="app"></div>
+
+<script>
+const DATA = {
+  rate: 6700,
+  discounts: [
+    { threshold: 200, discount: 0.20 },
+    { threshold: 100, discount: 0.10 }
+  ],
+  trainingMultipliers: {
+    onsite: { label: "Очная программа", rateK: 1.2, hoursK: 1.0 },
+    vcs:    { label: "Онлайн по ВКС", rateK: 1.0, hoursK: 1.0 },
+    video:  { label: "Онлайн по записанным видеокурсам с мастер-классами", rateK: 1.0, hoursK: 0.5 }
+  },
+  groupSize: { min: 10, max: 12 },
+  parallelism: { stage1: 1.0, stage2: 0.65, stage3: 0.5 },
+  industries: [
+    "Гражданское строительство", "Промышленное строительство",
+    "Машиностроение", "Горная добыча"
+  ],
+  softwareList: [
+    "AutoCAD", "nanoCAD", "Civil 3D", "КРЕДО", "Revit", "MagiCAD", "Renga",
+    "Model Studio CS", "ArchiCAD", "Tekla", "AVEVA", "Plant 3D", "SmartPlant",
+    "Inventor", "SolidWorks", "Другое"
+  ],
+  specialtiesList: [
+    "BIM-отдел", "Архитектура", "Конструктивные решения", "Генплан и транспорт",
+    "Водоснабжение и канализация", "Отопление и вентиляция", "Слаботочные сети",
+    "Электрика", "Технологические трубопроводы", "Инженерные изыскания", "Бюро ГИПов"
+  ],
+  customSpecialties: [
+    "Гидротехнические сооружения", "Автоматизация (КИПиА)", "ТХ", "ПОС", "Горные работы"
+  ],
+  stage1: {
+    works: [
+      { name: "Разработка плана работ по этапу", daysMin: 2, daysMax: 3, hours: 0, paid: false },
+      { name: "Сбор исходных данных", daysMin: 3, daysMax: 5, hours: 0, paid: false },
+      { name: "Подготовка анкет и материалов интервью", daysMin: 5, daysMax: 10, hours: 24, paid: true },
+      { name: "Проведение интервьюирования", daysMin: 5, daysMax: 10, hours: 40, paid: true },
+      { name: "Анализ результатов анкетирования и интервьюирования", daysMin: 3, daysMax: 5, hours: 20, paid: true },
+      { name: "Разработка схем текущих бизнес-процессов", daysMin: 10, daysMax: 20, hours: 80, paid: true },
+      { name: "Подготовка отчёта об обследовании", daysMin: 8, daysMax: 15, hours: 160, paid: true },
+      { name: "Презентация результатов обследования", daysMin: 1, daysMax: 1, hours: 0, paid: false }
+    ]
+  },
+  stage2: {
+    mandatory: [
+      { name: "Разработка концептуальных технических решений", daysMin: 10, daysMax: 20, hours: 80 },
+      { name: "Проектирование бизнес-процессов", daysMin: 10, daysMax: 15, hours: 120 },
+      { name: "Разработка требований к внедрению системы", daysMin: 10, daysMax: 15, hours: 40 },
+      { name: "Разработка плана-графика внедрения", daysMin: 2, daysMax: 4, hours: 0 }
+    ],
+    optional: [
+      { id: "tz", name: "Разработка ТЗ на внедрение Системы", daysMin: 5, daysMax: 15, hours: 120 },
+      { id: "migration", name: "Анализ данных к миграции", daysMin: 3, daysMax: 5, hours: 24 }
+    ]
+  },
+  stage3: {
+    mandatory: [
+      { name: "Консультации при развёртывании Системы", daysMin: 5, daysMax: 15, hours: 24 },
+      { name: "Тестирование Системы на продуктивной среде", daysMin: 10, daysMax: 20, hours: 40 }
+    ],
+    migration: { name: "Миграция данных и разработка стандартных компонентов", daysMin: 20, daysMax: 40, hours: 200 },
+    optional: [
+      { id: "tim", name: "Разработка ТИМ-стандарта компании", daysMin: 15, daysMax: 25, hours: 120 },
+      { id: "itz", name: "Разработка Информационных требований заказчика (ИТЗ)", daysMin: 10, daysMax: 20, hours: 100 },
+      { id: "pim", name: "Разработка шаблона ПИМ", daysMin: 10, daysMax: 20, hours: 80 },
+      { id: "docs", name: "Разработка инструкций для пользователей", daysMin: 15, daysMax: 25, hours: 100 }
+    ],
+    productWorkDays: 5
+  },
+  stage4: {
+    archive: { hours: 150, days: 40 },
+    real: { hours: 250, days: 80 }
+  },
+  specialtyHours: {
+    "BIM-отдел":                    { training: 32, template: 32 },
+    "Архитектура":                  { training: 32, template: 32 },
+    "Конструктивные решения":       { training: 32, template: 32 },
+    "Генплан и транспорт":          { training: 40, template: 40 },
+    "Водоснабжение и канализация":  { training: 24, template: 24 },
+    "Отопление и вентиляция":       { training: 24, template: 24 },
+    "Слаботочные сети":             { training: 24, template: 24 },
+    "Электрика":                    { training: 32, template: 32 },
+    "Технологические трубопроводы": { training: 40, template: 40 },
+    "Инженерные изыскания":         { training: 24, template: 24 },
+    "Бюро ГИПов":                   { training: 8,  template: 8  },
+    "Гидротехнические сооружения":  { training: 32, template: 32 },
+    "Автоматизация (КИПиА)":        { training: 24, template: 24 },
+    "ТХ":                           { training: 24, template: 24 },
+    "ПОС":                          { training: 16, template: 16 },
+    "Горные работы":                { training: 32, template: 32 }
+  },
+  variantLabels: {
+    variant1: "Вариант 1 — Система на основе nanoCAD BIM",
+    variant2: "Вариант 2 — Система на основе Model Studio CS",
+    variant3: "Вариант 3 — Комбинированная система (nanoCAD BIM + Model Studio CS + Топоматик Robur)"
+  },
+  mappings: {
+    variant1: {
+      "BIM-отдел":                    ["CADLib Модель и архив"],
+      "Архитектура":                  ["nanoCAD BIM Строительство"],
+      "Конструктивные решения":       ["nanoCAD BIM Строительство"],
+      "Генплан и транспорт":          ["nanoCAD GeoniCS"],
+      "Водоснабжение и канализация":  ["nanoCAD BIM ВК"],
+      "Отопление и вентиляция":       ["nanoCAD BIM Вентиляция", "nanoCAD BIM Отопление"],
+      "Слаботочные сети":             ["nanoCAD BIM ОПС", "nanoCAD BIM СКС"],
+      "Электрика":                    ["nanoCAD BIM Электро"],
+      "Технологические трубопроводы": ["Model Studio CS Трубопроводы"],
+      "Инженерные изыскания":         ["nanoCAD GeoniCS"],
+      "Бюро ГИПов":                   ["MS Навигатор"],
+      "Гидротехнические сооружения":  ["nanoCAD GeoniCS", "nanoCAD BIM Строительство"],
+      "Автоматизация (КИПиА)":        ["nanoCAD BIM Электро"],
+      "ТХ":                           ["nanoCAD BIM Строительство"],
+      "ПОС":                          ["nanoCAD Стройплощадка"],
+      "Горные работы":                ["nanoCAD GeoniCS"]
+    },
+    variant2: {
+      "BIM-отдел":                    ["CADLib Модель и архив"],
+      "Архитектура":                  ["Model Studio CS Строительные решения"],
+      "Конструктивные решения":       ["Model Studio CS Строительные решения"],
+      "Генплан и транспорт":          ["Model Studio CS Генплан"],
+      "Водоснабжение и канализация":  ["Model Studio CS Водоснабжение и канализация"],
+      "Отопление и вентиляция":       ["Model Studio CS Отопление и вентиляция"],
+      "Слаботочные сети":             ["Model Studio CS ОПС"],
+      "Электрика":                    ["Model Studio CS Кабельное хозяйство", "Model Studio CS Электротехнические схемы"],
+      "Технологические трубопроводы": ["Model Studio CS Трубопроводы"],
+      "Инженерные изыскания":         ["Model Studio CS Генплан"],
+      "Бюро ГИПов":                   ["MS Навигатор"],
+      "Гидротехнические сооружения":  ["Топоматик Robur Автомобильные дороги", "Model Studio CS Строительные решения"],
+      "Автоматизация (КИПиА)":        ["Model Studio CS Кабельное хозяйство", "Model Studio CS Электротехнические схемы"],
+      "ТХ":                           ["Model Studio CS Строительные решения"],
+      "ПОС":                          ["nanoCAD Стройплощадка"],
+      "Горные работы":                ["Топоматик Robur Автомобильные дороги"]
+    },
+    variant3: {
+      "BIM-отдел":                    ["CADLib Модель и архив"],
+      "Архитектура":                  ["Model Studio CS Строительные решения"],
+      "Конструктивные решения":       ["Model Studio CS Строительные решения"],
+      "Генплан и транспорт":          ["Топоматик Robur Генеральные планы", "Топоматик Robur Автомобильные дороги"],
+      "Водоснабжение и канализация":  ["Model Studio CS Водоснабжение и канализация"],
+      "Отопление и вентиляция":       ["Model Studio CS Отопление и вентиляция"],
+      "Слаботочные сети":             ["nanoCAD BIM ОПС", "nanoCAD BIM СКС"],
+      "Электрика":                    ["nanoCAD BIM Электро", "Model Studio CS Кабельное хозяйство"],
+      "Технологические трубопроводы": ["Model Studio CS Трубопроводы"],
+      "Инженерные изыскания":         ["Топоматик Robur Изыскания"],
+      "Бюро ГИПов":                   ["MS Навигатор"],
+      "Гидротехнические сооружения":  ["Топоматик Robur Автомобильные дороги", "Model Studio CS Строительные решения"],
+      "Автоматизация (КИПиА)":        ["Model Studio CS Кабельное хозяйство", "Model Studio CS Электротехнические схемы"],
+      "ТХ":                           ["Model Studio CS Строительные решения"],
+      "ПОС":                          ["nanoCAD Стройплощадка"],
+      "Горные работы":                ["Топоматик Robur Автомобильные дороги"]
+    }
+  }
+};
+
+const state = {
+  screen: "step1",
+  company: { industry: "", seats: "", currentSoftware: [] },
+  specialties: {},
+  customSpecialty: { name: "", count: "" },
+  selectedVariant: null,
+  diag: {
+    stage1: "", tz: "", migration: "", tim: "", itzPim: "", docs: "",
+    trainingFormat: "vcs", pilot: ""
+  },
+  contact: { name: "", phone: "", email: "", company: "" }
+};
+
+function avgDays(w) { return (w.daysMin + w.daysMax) / 2; }
+
+function rowFromWork(w) {
+  return { name: w.name, hours: w.hours, cost: w.hours * DATA.rate, days: avgDays(w) };
+}
+
+function splitIntoGroups(n) {
+  if (n <= 0) return [];
+  const max = DATA.groupSize.max;
+  const groups = Math.ceil(n / max);
+  const base = Math.floor(n / groups);
+  const remainder = n % groups;
+  const sizes = [];
+  for (let i = 0; i < groups; i++) sizes.push(base + (i < remainder ? 1 : 0));
+  return sizes;
+}
+
+function getActiveSpecialties() {
+  const list = [];
+  DATA.specialtiesList.forEach(name => {
+    const count = parseInt(state.specialties[name], 10) || 0;
+    if (count > 0) list.push({ name, count });
+  });
+  const customName = (state.customSpecialty.name || "").trim();
+  const customCount = parseInt(state.customSpecialty.count, 10) || 0;
+  if (customCount > 0) {
+    const match = DATA.customSpecialties.find(n => n.toLowerCase() === customName.toLowerCase());
+    if (match) list.push({ name: match, count: customCount });
+  }
+  return list;
+}
+
+function buildStageResult(title, rows, k) {
+  const hours = rows.reduce((s, r) => s + r.hours, 0);
+  const cost = rows.reduce((s, r) => s + r.cost, 0);
+  const daysSum = rows.reduce((s, r) => s + r.days, 0);
+  const days = Math.round(daysSum * k);
+  return { title, rows, hours, cost, days };
+}
+
+function calcStage1(diag) {
+  let works;
+  if (diag.stage1 === "yes") works = [];
+  else if (diag.stage1 === "partial") works = DATA.stage1.works.filter(w => w.name === "Проведение интервьюирования");
+  else works = DATA.stage1.works.slice();
+  const rows = works.map(w => {
+    const r = rowFromWork(w);
+    if (!w.paid) r.name += " (не тарифицируется)";
+    return r;
+  });
+  return buildStageResult("Этап 1. Предпроектное обследование", rows, DATA.parallelism.stage1);
+}
+
+function calcStage2(diag) {
+  const rows = DATA.stage2.mandatory.map(w => {
+    const r = rowFromWork(w);
+    if (w.hours === 0) r.name += " (не тарифицируется отдельно)";
+    return r;
+  });
+  if (diag.tz === "yes") rows.push(rowFromWork(DATA.stage2.optional.find(o => o.id === "tz")));
+  if (diag.migration === "yes" || diag.migration === "unsure") {
+    rows.push(rowFromWork(DATA.stage2.optional.find(o => o.id === "migration")));
+  }
+  return buildStageResult("Этап 2. Проектирование внедрения", rows, DATA.parallelism.stage2);
+}
+
+function calcStage3(diag, activeSpecialties, variantId) {
+  const rows = DATA.stage3.mandatory.map(rowFromWork);
+  if (diag.migration === "yes" || diag.migration === "unsure") {
+    rows.push(rowFromWork(DATA.stage3.migration));
+  }
+  const findOpt = id => DATA.stage3.optional.find(o => o.id === id);
+  if (diag.tim === "yes") rows.push(rowFromWork(findOpt("tim")));
+  if (diag.itzPim === "both" || diag.itzPim === "itz") rows.push(rowFromWork(findOpt("itz")));
+  if (diag.itzPim === "both") rows.push(rowFromWork(findOpt("pim")));
+  if (diag.docs === "yes") rows.push(rowFromWork(findOpt("docs")));
+
+  const mapping = DATA.mappings["variant" + variantId] || {};
+  const fmt = DATA.trainingMultipliers[diag.trainingFormat];
+  const productDays = DATA.stage3.productWorkDays;
+
+  activeSpecialties.forEach(({ name, count }) => {
+    const products = mapping[name] || [];
+    const specHours = DATA.specialtyHours[name];
+    if (!specHours || products.length === 0) return;
+    const groupSizes = splitIntoGroups(count);
+    products.forEach(product => {
+      rows.push({
+        name: `Разработка шаблона: ${product}`,
+        hours: specHours.template,
+        cost: specHours.template * DATA.rate,
+        days: productDays
+      });
+      groupSizes.forEach((size, idx) => {
+        const hours = specHours.training * fmt.hoursK;
+        const cost = hours * DATA.rate * fmt.rateK;
+        const label = groupSizes.length > 1
+          ? `Консультационно-методические услуги: ${product} (группа ${idx + 1}/${groupSizes.length}, ${size} чел.)`
+          : `Консультационно-методические услуги: ${product} (${size} чел.)`;
+        rows.push({ name: label, hours, cost, days: productDays });
+      });
+    });
+  });
+
+  return buildStageResult("Этап 3. Адаптация и внедрение", rows, DATA.parallelism.stage3);
+}
+
+function calcStage4(diag) {
+  if (diag.pilot !== "archive" && diag.pilot !== "real") return null;
+  const cfg = diag.pilot === "archive" ? DATA.stage4.archive : DATA.stage4.real;
+  const rows = [{ name: "Пилотный проект", hours: cfg.hours, cost: cfg.hours * DATA.rate, days: cfg.days }];
+  return { title: "Этап 4. Опытно-промышленная эксплуатация", rows, hours: cfg.hours, cost: cfg.hours * DATA.rate, days: cfg.days };
+}
+
+function getDiscount(seats) {
+  const sorted = DATA.discounts.slice().sort((a, b) => b.threshold - a.threshold);
+  const found = sorted.find(d => seats > d.threshold);
+  return found ? found.discount : 0;
+}
+
+function calcAll() {
+  const seats = parseInt(state.company.seats, 10) || 0;
+  const activeSpecialties = getActiveSpecialties();
+  const stages = [
+    calcStage1(state.diag),
+    calcStage2(state.diag),
+    calcStage3(state.diag, activeSpecialties, state.selectedVariant),
+    calcStage4(state.diag)
+  ];
+  const included = stages.filter(s => s && s.rows.length > 0);
+  const costBefore = included.reduce((s, st) => s + st.cost, 0);
+  const daysTotal = included.reduce((s, st) => s + st.days, 0);
+  const discount = getDiscount(seats);
+  const costAfter = costBefore * (1 - discount);
+  return { stages, included, costBefore, costAfter, discount, daysTotal, activeSpecialties };
+}
+
+function fmtMoney(n) { return Math.round(n).toLocaleString("ru-RU") + " ₽"; }
+function fmtHours(n) { return (Math.round(n * 10) / 10).toLocaleString("ru-RU"); }
+
+function el(html) {
+  const div = document.createElement("div");
+  div.innerHTML = html.trim();
+  return div.firstElementChild;
+}
+
+function mount(node) {
+  const app = document.getElementById("app");
+  app.innerHTML = "";
+  app.appendChild(node);
+}
+
+function progressBar(activeIndex, total) {
+  let html = '<div class="progress">';
+  for (let i = 0; i < total; i++) {
+    let cls = "progress-step";
+    if (i < activeIndex) cls += " done";
+    if (i === activeIndex) cls += " active";
+    html += `<div class="${cls}"></div>`;
+  }
+  html += "</div>";
+  return html;
+}
+
+const SCREEN_ORDER = ["step1", "step2", "variant", "step3", "result"];
+function screenIndex(name) { return SCREEN_ORDER.indexOf(name); }
+
+function goTo(screen) { state.screen = screen; render(); window.scrollTo(0, 0); }
+
+function render() {
+  if (state.screen === "step1") renderStep1();
+  else if (state.screen === "step2") renderStep2();
+  else if (state.screen === "variant") renderVariant();
+  else if (state.screen === "step3") renderStep3();
+  else if (state.screen === "result") renderResult();
+}
+
+function renderStep1() {
+  const industryOptions = DATA.industries.map(ind => `
+    <label class="option-tile ${state.company.industry === ind ? "selected" : ""}">
+      <input type="radio" name="industry" value="${ind}" ${state.company.industry === ind ? "checked" : ""}>
+      ${ind}
+    </label>`).join("");
+
+  const softwareOptions = DATA.softwareList.map(sw => `
+    <label class="option-tile ${state.company.currentSoftware.includes(sw) ? "selected" : ""}">
+      <input type="checkbox" name="software" value="${sw}" ${state.company.currentSoftware.includes(sw) ? "checked" : ""}>
+      ${sw}
+    </label>`).join("");
+
+  const node = el(`
+    <div>
+      <div class="card">
+        <h1>Калькулятор предварительной спецификации услуг внедрения</h1>
+        <div class="subtitle">Шаг 1 из 3 · О компании</div>
+        ${progressBar(0, 3)}
+        <div class="field">
+          <label>Отрасль / тип проектирования</label>
+          <div class="radio-group" id="industry-group">${industryOptions}</div>
+        </div>
+        <div class="field">
+          <label>Количество рабочих мест / лицензий</label>
+          <input type="number" min="0" id="seats-input" value="${state.company.seats}" placeholder="Например, 50">
+          <div id="seats-error" class="error-msg" style="display:none;">Введите количество рабочих мест</div>
+        </div>
+        <div class="field">
+          <label>Текущее ПО (можно выбрать несколько)</label>
+          <div class="checkbox-group" id="software-group">${softwareOptions}</div>
+        </div>
+        <div class="nav-row">
+          <span></span>
+          <button class="btn-primary" id="btn-next">Далее</button>
+        </div>
+      </div>
+    </div>
+  `);
+  mount(node);
+
+  node.querySelectorAll('input[name="industry"]').forEach(input => {
+    input.addEventListener("change", () => {
+      state.company.industry = input.value;
+      renderStep1();
+    });
+  });
+  node.querySelectorAll('input[name="software"]').forEach(input => {
+    input.addEventListener("change", () => {
+      const sw = input.value;
+      const idx = state.company.currentSoftware.indexOf(sw);
+      if (input.checked && idx === -1) state.company.currentSoftware.push(sw);
+      if (!input.checked && idx !== -1) state.company.currentSoftware.splice(idx, 1);
+      renderStep1();
+    });
+  });
+  const seatsInput = node.querySelector("#seats-input");
+  seatsInput.addEventListener("input", () => { state.company.seats = seatsInput.value; });
+
+  node.querySelector("#btn-next").addEventListener("click", () => {
+    const seats = parseInt(state.company.seats, 10);
+    if (!seats || seats <= 0) {
+      node.querySelector("#seats-error").style.display = "block";
+      return;
+    }
+    goTo("step2");
+  });
+}
+
+function renderStep2() {
+  const rows = DATA.specialtiesList.map(name => `
+    <div class="spec-name">${name}</div>
+    <input type="number" min="0" data-specialty="${name}" value="${state.specialties[name] || ""}" placeholder="0">
+  `).join("");
+
+  const node = el(`
+    <div>
+      <div class="card">
+        <h1>Состав отделов</h1>
+        <div class="subtitle">Шаг 2 из 3 · Сколько специалистов по следующим специальностям входят в контур внедрения?</div>
+        ${progressBar(1, 3)}
+        <div class="specialty-grid">${rows}</div>
+        <div class="custom-row">
+          <input type="text" id="custom-name" placeholder="Дополнительная специальность (например: Автоматизация (КИПиА))" value="${state.customSpecialty.name}">
+          <input type="number" min="0" id="custom-count" placeholder="0" value="${state.customSpecialty.count}">
+        </div>
+        <div class="field-hint">Распознаваемые значения: Гидротехнические сооружения, Автоматизация (КИПиА), ТХ, ПОС, Горные работы. Нераспознанные значения игнорируются.</div>
+        <div id="specialty-error" class="error-msg" style="display:none;">Укажите хотя бы одну специальность с числом специалистов больше 0</div>
+        <div class="nav-row">
+          <button class="btn-secondary" id="btn-back">Назад</button>
+          <button class="btn-primary" id="btn-next">Далее</button>
+        </div>
+      </div>
+    </div>
+  `);
+  mount(node);
+
+  node.querySelectorAll("[data-specialty]").forEach(input => {
+    input.addEventListener("input", () => {
+      state.specialties[input.dataset.specialty] = input.value;
+    });
+  });
+  node.querySelector("#custom-name").addEventListener("input", e => { state.customSpecialty.name = e.target.value; });
+  node.querySelector("#custom-count").addEventListener("input", e => { state.customSpecialty.count = e.target.value; });
+
+  node.querySelector("#btn-back").addEventListener("click", () => goTo("step1"));
+  node.querySelector("#btn-next").addEventListener("click", () => {
+    if (getActiveSpecialties().length === 0) {
+      node.querySelector("#specialty-error").style.display = "block";
+      return;
+    }
+    goTo("variant");
+  });
+}
+
+function renderVariantCard(variantId, activeSpecialties) {
+  const mapping = DATA.mappings["variant" + variantId];
+  const rows = activeSpecialties.map(({ name }) => {
+    const products = (mapping[name] || []).join(", ") || "—";
+    return `<tr><td>${name}</td><td>${products}</td></tr>`;
+  }).join("");
+  const selected = state.selectedVariant === variantId;
+  return `
+    <div class="variant-card ${selected ? "selected" : ""}" data-variant="${variantId}">
+      <h3>${DATA.variantLabels["variant" + variantId]}</h3>
+      <table>
+        <thead><tr><th>Специальность</th><th>Продукт(ы)</th></tr></thead>
+        <tbody>${rows}</tbody>
+      </table>
+    </div>
+  `;
+}
+
+function renderVariant() {
+  const activeSpecialties = getActiveSpecialties();
+  const cardsHtml = [1, 2, 3].map(v => renderVariantCard(v, activeSpecialties)).join("");
+
+  const node = el(`
+    <div>
+      <div class="card">
+        <h1>Выбор варианта стека ПО</h1>
+        <div class="subtitle">Выберите один из трёх вариантов подбора программного обеспечения</div>
+        ${cardsHtml}
+        <div class="nav-row">
+          <button class="btn-secondary" id="btn-back">Назад</button>
+          <button class="btn-primary" id="btn-next" ${state.selectedVariant ? "" : "disabled"}>Далее</button>
+        </div>
+      </div>
+    </div>
+  `);
+  mount(node);
+
+  node.querySelectorAll(".variant-card").forEach(card => {
+    card.addEventListener("click", () => {
+      state.selectedVariant = parseInt(card.dataset.variant, 10);
+      renderVariant();
+    });
+  });
+  node.querySelector("#btn-back").addEventListener("click", () => goTo("step2"));
+  node.querySelector("#btn-next").addEventListener("click", () => goTo("step3"));
+}
+
+function radioQuestion(name, question, options, currentValue) {
+  const opts = options.map(o => `
+    <label class="option-tile ${currentValue === o.value ? "selected" : ""}">
+      <input type="radio" name="${name}" value="${o.value}" ${currentValue === o.value ? "checked" : ""}>
+      ${o.label}
+    </label>`).join("");
+  return `<div class="question"><p>${question}</p><div class="radio-group">${opts}</div></div>`;
+}
+
+function renderStep3() {
+  const d = state.diag;
+  const html = `
+    <div>
+      <div class="card">
+        <h1>Диагностические вопросы по услугам</h1>
+        <div class="subtitle">Шаг 3 из 3</div>
+        ${progressBar(2, 3)}
+
+        <div class="diag-block">
+          <h3>Этап 1</h3>
+          ${radioQuestion("stage1", "У вас уже есть актуальное описание бизнес-процессов и ИТ-ландшафта (например, недавно проведённый аудит)?", [
+            { value: "yes", label: "Да, есть" },
+            { value: "no", label: "Нет, нужно проводить с нуля" },
+            { value: "partial", label: "Частично есть" }
+          ], d.stage1)}
+        </div>
+
+        <div class="diag-block">
+          <h3>Этап 2</h3>
+          ${radioQuestion("tz", "Нужно ли формализованное техническое задание (для внутреннего согласования или тендера)?", [
+            { value: "yes", label: "Да" }, { value: "no", label: "Нет" }
+          ], d.tz)}
+          ${radioQuestion("migration", "Планируется ли перенос данных из текущих систем (проекты, модели, библиотеки)?", [
+            { value: "yes", label: "Да" }, { value: "unsure", label: "Не уверены" }, { value: "no", label: "Нет" }
+          ], d.migration)}
+        </div>
+
+        <div class="diag-block">
+          <h3>Этап 3</h3>
+          ${radioQuestion("tim", "Нужен ли формализованный корпоративный ТИМ-стандарт?", [
+            { value: "yes", label: "Да" }, { value: "no", label: "Нет" }
+          ], d.tim)}
+          ${radioQuestion("itzPim", "Нужны ли Информационные требования заказчика (ИТЗ) и/или шаблон ПИМ?", [
+            { value: "both", label: "Да, оба документа" }, { value: "itz", label: "Только ИТЗ" }, { value: "no", label: "Не нужны" }
+          ], d.itzPim)}
+          ${radioQuestion("docs", "Нужны ли письменные инструкции и методические рекомендации для пользователей?", [
+            { value: "yes", label: "Да" }, { value: "no", label: "Нет" }
+          ], d.docs)}
+          ${radioQuestion("trainingFormat", "Предпочтительный формат обучения пользователей?", [
+            { value: "onsite", label: "Очная программа" },
+            { value: "vcs", label: "Онлайн по ВКС" },
+            { value: "video", label: "Онлайн по записанным видеокурсам с мастер-классами" }
+          ], d.trainingFormat)}
+        </div>
+
+        <div class="diag-block">
+          <h3>Этап 4</h3>
+          ${radioQuestion("pilot", "Пилотный проект планируется на реальном объекте или архивном?", [
+            { value: "archive", label: "На архивном объекте" },
+            { value: "real", label: "На реальном объекте" },
+            { value: "none", label: "Пилот не планируется" }
+          ], d.pilot)}
+        </div>
+
+        <div id="diag-error" class="error-msg" style="display:none;">Ответьте на все вопросы, чтобы получить расчёт</div>
+        <div class="nav-row">
+          <button class="btn-secondary" id="btn-back">Назад</button>
+          <button class="btn-primary" id="btn-next">Показать расчёт</button>
+        </div>
+      </div>
+    </div>
+  `;
+  const node = el(html);
+  mount(node);
+
+  node.querySelectorAll("input[type=radio]").forEach(input => {
+    input.addEventListener("change", () => {
+      state.diag[input.name] = input.value;
+      renderStep3();
+    });
+  });
+  node.querySelector("#btn-back").addEventListener("click", () => goTo("variant"));
+  node.querySelector("#btn-next").addEventListener("click", () => {
+    const required = ["stage1", "tz", "migration", "tim", "itzPim", "docs", "trainingFormat", "pilot"];
+    const missing = required.some(k => !state.diag[k]);
+    if (missing) {
+      node.querySelector("#diag-error").style.display = "block";
+      return;
+    }
+    goTo("result");
+  });
+}
+
+function stageRowsHtml(stage) {
+  if (!stage || stage.rows.length === 0) return "";
+  let html = `<tr class="stage-header"><td colspan="4">${stage.title}</td></tr>`;
+  stage.rows.forEach(r => {
+    html += `<tr><td>${r.name}</td><td class="num">${fmtHours(r.hours)}</td><td class="num">${fmtMoney(r.cost)}</td><td class="num">${Math.round(r.days)}</td></tr>`;
+  });
+  html += `<tr class="stage-total"><td>Итого ${stage.title.split(".")[0]}</td><td class="num">${fmtHours(stage.hours)}</td><td class="num">${fmtMoney(stage.cost)}</td><td class="num">${stage.days}</td></tr>`;
+  return html;
+}
+
+function renderResult() {
+  const result = calcAll();
+  const variantId = state.selectedVariant;
+  const mapping = DATA.mappings["variant" + variantId];
+  const specRows = result.activeSpecialties.map(({ name }) => {
+    const products = (mapping[name] || []).join(", ") || "—";
+    return `<tr><td>${name}</td><td>${products}</td></tr>`;
+  }).join("");
+
+  const discountRow = result.discount > 0 ? `
+    <tr><td>Сумма до скидки</td><td colspan="3" class="num">${fmtMoney(result.costBefore)}</td></tr>
+    <tr><td>Скидка по масштабу</td><td colspan="3" class="num">−${Math.round(result.discount * 100)}%</td></tr>
+  ` : "";
+
+  const node = el(`
+    <div>
+      <div class="card">
+        <h1>Предварительная спецификация услуг</h1>
+        <h2 style="margin-top:14px;">Блок 1. Выбранный стек ПО</h2>
+        <p><strong>${DATA.variantLabels["variant" + variantId]}</strong></p>
+        <table>
+          <thead><tr><th>Специальность</th><th>Продукт(ы)</th></tr></thead>
+          <tbody>${specRows}</tbody>
+        </table>
+      </div>
+
+      <div class="card">
+        <h2>Блок 2. Предварительная спецификация услуг</h2>
+        <table>
+          <thead><tr><th>Этап / Работа</th><th class="num">Трудозатраты, чел.-час</th><th class="num">Стоимость, ₽</th><th class="num">Срок, раб. дн.</th></tr></thead>
+          <tbody>
+            ${result.stages.map(stageRowsHtml).join("")}
+            ${discountRow}
+            <tr class="grand-total">
+              <td>ИТОГО ПО ПРОЕКТУ</td>
+              <td class="num">${fmtHours(result.included.reduce((s, st) => s + st.hours, 0))}</td>
+              <td class="num">${fmtMoney(result.costAfter)}</td>
+              <td class="num">${result.daysTotal}</td>
+            </tr>
+          </tbody>
+        </table>
+        <div class="footnote">Цена является ориентировочной при условии подтверждения факта сотрудничества с нашей компанией перед производителем и решения о приобретении ПО через ООО «ТиБиЭс».</div>
+      </div>
+
+      <div class="card">
+        <h2>Блок 3. Этап 5 — Поддержка и развитие</h2>
+        <p class="muted">Что вы получаете бесплатно в рамках подписки:</p>
+        <ul class="info-list">
+          <li>Доступ к курсам на <a href="https://tbs-edu.zenclass.ru/school/products" target="_blank" rel="noopener">tbs-edu.zenclass.ru</a> по продуктам nanoCAD, Model Studio CS, CADLib.</li>
+          <li>Техническая поддержка: чаты, email, видеозаписи с решениями, мастер-классы, телефон, мессенджеры, привлечение разработчика при необходимости.</li>
+          <li>Плагины: TBS Plus, TBS GIS, TBS Land, TBS Collide.</li>
+        </ul>
+      </div>
+
+      <div class="card">
+        <div class="disclaimer">Расчёт является предварительным и ориентировочным. Не является офертой или коммерческим предложением. Цена является ориентировочной при условии подтверждения факта сотрудничества с нашей компанией перед производителем и решения о приобретении ПО через ООО «ТиБиЭс». Точные условия определяются индивидуально по результатам переговоров.</div>
+      </div>
+
+      <div class="card cta-box">
+        <h2>Получить коммерческое предложение</h2>
+        <p>Оставьте контакты — мы подготовим детальное предложение на основе вашего расчёта.</p>
+        <form class="contact-form" id="cta-form">
+          <div class="field"><label>Имя</label><input type="text" id="cta-name" required></div>
+          <div class="field"><label>Телефон</label><input type="tel" id="cta-phone" required></div>
+          <div class="field"><label>Email</label><input type="email" id="cta-email" required></div>
+          <div class="field"><label>Название компании</label><input type="text" id="cta-company"></div>
+          <button type="submit" class="btn-primary" style="width:100%;">Отправить</button>
+          <div id="cta-success" class="success-msg" style="display:none;">Заявка сформирована, откройте почтовый клиент для отправки.</div>
+        </form>
+      </div>
+
+      <div class="nav-row">
+        <button class="btn-secondary" id="btn-back">Назад</button>
+        <span></span>
+      </div>
+    </div>
+  `);
+  mount(node);
+
+  node.querySelector("#btn-back").addEventListener("click", () => goTo("step3"));
+  node.querySelector("#cta-form").addEventListener("submit", e => {
+    e.preventDefault();
+    const name = node.querySelector("#cta-name").value;
+    const phone = node.querySelector("#cta-phone").value;
+    const email = node.querySelector("#cta-email").value;
+    const company = node.querySelector("#cta-company").value;
+    const subject = `Заявка на КП с калькулятора — ${company || name}`;
+    const body = [
+      `Имя: ${name}`, `Телефон: ${phone}`, `Email: ${email}`, `Компания: ${company}`,
+      "", `Вариант ПО: ${DATA.variantLabels["variant" + variantId]}`,
+      `Итого по проекту: ${fmtMoney(result.costAfter)}`,
+      `Общий срок: ${result.daysTotal} раб. дн.`
+    ].join("\n");
+    window.location.href = `mailto:?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+    node.querySelector("#cta-success").style.display = "block";
+  });
+}
+
+render();
+</script>
+</body>
+</html>
